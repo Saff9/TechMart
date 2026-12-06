@@ -33,7 +33,7 @@ export const createProduct = async (req, res) => {
 export const getProducts = async (req, res) => {
   try {
 
-    const filter = {};
+    const filter = { isDeleted: false };
 
     if (req.query.category) {
       filter.category = req.query.category;
@@ -118,7 +118,6 @@ export const updateProduct = async (req, res) => {
 
     const product = await Product.findById(req.params.id);
 
-    // 2. Check if the product exists
     if (!product) {
       return res.status(404).json({
         success: false,
@@ -157,6 +156,46 @@ export const updateProduct = async (req, res) => {
     }
 
     console.error('Update Product Error:', error);
+    res.status(500).json({ success: false, message: 'Server Error' });
+  }
+};
+
+
+export const deleteProduct = async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id);
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: 'Product not found'
+      });
+    }
+
+    if (product.user.toString() !== req.user._id.toString()) {
+      return res.status(401).json({
+        success: false,
+        message: 'Not authorized to delete this product'
+      });
+    }
+
+    product.isDeleted = true;
+    await product.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Product removed from store successfully',
+    });
+
+  } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid product ID format'
+      });
+    }
+
+    console.error('Delete Product Error:', error);
     res.status(500).json({ success: false, message: 'Server Error' });
   }
 };
