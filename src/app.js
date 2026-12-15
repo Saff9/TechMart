@@ -2,10 +2,11 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import userRoutes from './routes/userRoutes.js';
-import productRoutes from './routes/productRoutes.js';
+import userRoutes from './routes/user.routes.js';
+import productRoutes from './routes/product.routes.js';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import errorHandler from './middlewares/error.middleware.js';
 
 
 const app = express();
@@ -20,6 +21,8 @@ app.use('/api/users', userRoutes);
 app.use('/api/products', productRoutes);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
+app.use(errorHandler); // should be last middleware .
 
 if (process.env.NODE_ENV === 'development') {
     app.use(morgan('dev'));

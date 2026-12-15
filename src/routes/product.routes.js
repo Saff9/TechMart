@@ -1,7 +1,7 @@
 import express from 'express';
-import { createProduct, getProducts, getProductById, updateProduct, deleteProduct } from '../controllers/productController.js';
-import upload from '../middlewares/uploadMiddleware.js';
-import { protect } from '../middlewares/authMiddleware.js';
+import { createProduct, getProducts, getProductById, updateProduct, deleteProduct } from '../controllers/product.controller.js';
+import upload from '../middlewares/upload.middleware.js';
+import { protect } from '../middlewares/auth.middleware.js';
 
 
 const router = express.Router();
