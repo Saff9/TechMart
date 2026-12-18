@@ -1,5 +1,26 @@
 import mongoose from 'mongoose';
 
+const reviewSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+      ref: 'User',
+    },
+    rating: {
+      type: Number,
+      required: [true, 'Rating is required'],
+      min: [1, 'Rating must be at least 1'],
+      max: [5, 'Rating cannot be more than 5'],
+    },
+    comment: {
+      type: String,
+      required: [true, 'Comment is required'],
+    },
+  },
+  { timestamps: true }
+);
+
 const productSchema = new mongoose.Schema(
   {
     name: {
@@ -40,6 +61,18 @@ const productSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       required: true,
       ref: 'User',
+    },
+
+    reviews: [reviewSchema],
+
+    averageRating: {
+      type: Number,
+      default: 0
+    },
+
+    numReviews: {
+      type: Number,
+      default: 0
     },
   },
   {
