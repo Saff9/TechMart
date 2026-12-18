@@ -13,7 +13,7 @@ const storage = multer.diskStorage({
     const finalFilename = uniqueId + ext;
     cb(null, finalFilename);
   }
-});
+}); 
 
 const fileFilter = (req, file, cb) => {
   const allowedTypes = /jpeg|jpg|png|webp/;
