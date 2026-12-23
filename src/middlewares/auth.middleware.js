@@ -27,3 +27,13 @@ export const protect = asyncHandler(async (req, res, next) => {
     throw new AppError('Not authorized, token failed', 401);
   }
 });
+
+
+export const admin = (req, res, next) => {
+
+  if (req.user && req.user.role === 'admin') {
+    next();
+  } else {
+    throw new AppError('Not authorized as an admin', 403);
+  }
+};

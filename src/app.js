@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 import errorHandler from './middlewares/error.middleware.js';
 import reviewRoutes from './routes/review.routes.js';
+import orderRoutes from './routes/order.routes.js';
 
 
 const app = express();
@@ -21,6 +22,7 @@ app.use(express.json());
 app.use('/api/users', userRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/products', reviewRoutes);
+app.use('/api/orders', orderRoutes);
 
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
