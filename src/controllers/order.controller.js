@@ -11,6 +11,7 @@ export const createOrder = asyncHandler(async (req, res) => {
   if (!orderItems || orderItems.length === 0) {
     throw new AppError('No order items', 400);
   }
+  // console.log('🔍 DEBUG PROMISE:', typeof Promise, Promise);
 
   const productsFromDB = await Promise.all(
     orderItems.map(async (item) => {
@@ -143,5 +144,46 @@ export const updateOrder = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     data: updatedOrder,
+  });
+});
+
+
+
+export const cancelOrder = asyncHandler(async (req, res) => {
+
+  const order = await Order.findById(req.params.id);
+
+  if (!order) {
+    throw new AppError('Order not found', 404);
+  }
+
+  if (order.user.toString() !== req.user._id.toString()) {
+    throw new AppError('Not authorized to cancel this order', 403);
+  }
+
+  if (order.status !== 'Pending') {
+    throw new AppError('Order cannot be cancelled. Status is already: ' + order.status, 400);
+  }
+
+  await Promise.all(
+    order.orderItems.map(async (item) => {
+      await Product.findByIdAndUpdate(item.product, {
+        $inc: { stock: item.qty }, // Add back quantity
+      });
+    })
+  );
+
+  order.status = 'Cancelled';
+  await order.save();
+
+
+  await order.populate('user', 'name email');
+  await order.populate('orderItems.product', 'name image price');
+
+
+  res.status(200).json({
+    success: true,
+    message: 'Order cancelled successfully stock has  returned.',
+    data: order,
   });
 });
