@@ -1,3 +1,6 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -17,6 +20,11 @@ const __dirname = path.dirname(__filename);
 
 app.use(helmet());
 app.use(cors());
+
+if (process.env.NODE_ENV === 'development') {
+    app.use(morgan('dev'));
+}
+
 app.use(express.json());
 
 app.use('/api/users', userRoutes);
@@ -27,10 +35,6 @@ app.use('/api/orders', orderRoutes);
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 app.use(errorHandler); // should be last middleware .
-
-if (process.env.NODE_ENV === 'development') {
-    app.use(morgan('dev'));
-}
 
 
 app.get('/', (req, res) => {

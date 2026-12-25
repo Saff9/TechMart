@@ -22,47 +22,38 @@ export const createProduct = asyncHandler(async (req, res) => {
 });
 
 
+
 export const getProducts = asyncHandler(async (req, res) => {
-  const filter = { isDeleted: false };
+
+  const query = { isDeleted: false }; // hide soft-deleted products
+
+  if (req.query.search) {
+    query.$or = [
+      { name: { $regex: req.query.search, $options: 'i' } },
+      { description: { $regex: req.query.search, $options: 'i' } }
+    ];
+  }
 
   if (req.query.category) {
-    filter.category = req.query.category;
+    query.category = req.query.category;
   }
 
-  if (req.query.minPrice) {
-    filter.price = { ...filter.price, $gte: Number(req.query.minPrice) };
+  if (req.query.minPrice || req.query.maxPrice) {
+    query.price = {};
+    if (req.query.minPrice) query.price.$gte = Number(req.query.minPrice);
+    if (req.query.maxPrice) query.price.$lte = Number(req.query.maxPrice);
   }
 
-  if (req.query.maxPrice) {
-    filter.price = { ...filter.price, $lte: Number(req.query.maxPrice) };
-  }
+  const sortOption = req.query.sort || '-createdAt';
 
-  const sortBy = req.query.sort || '-createdAt';
-  const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 10;
-  const skip = (page - 1) * limit;
-
-  const products = await Product.find(filter)
-    .sort(sortBy)
-    .skip(skip)
-    .limit(limit)
-    .populate('user', 'name email');
-
-  const totalProducts = await Product.countDocuments(filter);
+  const products = await Product.find(query).sort(sortOption);
 
   res.status(200).json({
     success: true,
     count: products.length,
-    pagination: {
-      page,
-      limit,
-      totalPages: Math.ceil(totalProducts / limit),
-      totalProducts,
-    },
     data: products,
   });
 });
-
 
 export const getProductById = asyncHandler(async (req, res) => {
   const product = await Product.findById(req.params.id).populate('user', 'name email');
